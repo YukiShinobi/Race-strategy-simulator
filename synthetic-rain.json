@@ -1,0 +1,15 @@
+{
+  "laps": 12,
+  "pit_ms": 21000,
+  "start": "soft",
+  "compounds": {
+    "soft": {"dry_ms": 89000, "wet_ms": 106000, "wear_ms": 300, "life": 8},
+    "hard": {"dry_ms": 90000, "wet_ms": 107000, "wear_ms": 100, "life": 12},
+    "inter": {"dry_ms": 97000, "wet_ms": 95000, "wear_ms": 250, "life": 12}
+  },
+  "wet": [[6,12]],
+  "safety_car": [[4,5]],
+  "sc_lap_ms": 125000,
+  "sc_pit_ms": 10000,
+  "pit_windows": [[3,6],[8,10]]
+}

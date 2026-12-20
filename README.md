@@ -24,4 +24,17 @@ The CLI checks every feasible zero-, one- and two-stop plan for 1 to 200 laps. T
 
 Stopping on lap 20 instead of 26 incurs 36 extra tyre laps. At 0.08 s each this costs 2.88 s. Saving 10 s in the pits more than covers the penalty, leaving a net gain of **7.12 s**. Try changing the discounted loss to 19 s. The advantage disappears.
 
-The discount models only the pit cost. This learning model omits traffic, compound rules, weather, fuel burn and uncertainty. The example uses synthetic assumptions, with no team affiliation. Developed with AI assistance from the [original reference model](https://github.com/YukiShinobi/Yukishinobi/pull/1).
+The discount models only the pit cost. The classic model omits traffic, compound rules, weather, fuel burn and uncertainty. The example uses synthetic assumptions, with no team affiliation. Developed with AI assistance from the [original reference model](https://github.com/YukiShinobi/Yukishinobi/pull/1).
+
+## Try a changing race
+
+Run `python scenario.py synthetic-rain.json`. The first JSON result is the winner. The example locks in soft tyres at the start and predicts rain on laps 6–12. Under the two safety-car laps the optimum is to change to intermediates after lap 4, with a total of 1,198,150 ms. In a copy of the file, set `"safety_car": []`. The best stop shifts to lap 5. During neutralisation stopping after 4 or 5 costs the same, so the earlier stop wins the tie.
+
+All inputs are synthetic modelling choices. Times are whole milliseconds. This separate scenario CLI leaves the classic command and its seconds-based API unchanged.
+
+- Set `laps` (1–200) and `pit_ms`. Each of up to eight compounds has fresh dry and wet times, a linear wear increment per green lap and a maximum stint length `life` in **all** laps. Omit `start` to optimise the first tyre too. Each stop fits a fresh set. Supply is unlimited.
+- Use inclusive [first, last] pairs in `wet` and `safety_car`. During a safety car, a fixed `sc_lap_ms` replaces all pace and wear effects, tyre wear age pauses and `sc_pit_ms` replaces pit loss (defaults to normal). All other laps use the current weather's pace plus age times wear.
+- `pit_windows` lists allowed end-of-lap stops. Omit for any lap before the finish, or use [] to close the lane. Overlapping ranges merge. Impossible schedules are excluded. If none survive the CLI exits with an error.
+- The search checks zero, one and two stops. Independent stint costs allow the quickest eligible compound on each stint. Ties prefer fewer stops, earlier stops, then alphabetical compound names. Read each plan's ledger to reconcile pace, pit charges, tyre resets and cumulative time.
+
+There is no mandatory compound rule, traffic or forecast uncertainty. The model assumes perfect knowledge of conditions. These figures are for learning only.
