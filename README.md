@@ -1,5 +1,13 @@
 # Race strategy simulator
 
+[**Try the pit strategy demo ↗**](https://yuki-motorsport-lab.vercel.app/#strategy) · [Scenario guide](#try-a-changing-race) · [Example JSON](synthetic-rain.json) · [Tests](tests/)
+
+Turn rain and the safety car on or off to compare four precomputed runs of the 12-lap model. The best stop moves from lap 6 in the dry to lap 5 with rain, then to lap 4 when a safety car covers laps 4 and 5.
+
+![Optimal synthetic tyre stints in dry, wet and safety-car conditions](preview.svg)
+
+## Classic 52-lap comparison
+
 **When is a cheaper pit stop worth taking early?** The default race lasts 52 laps. With a 90 s base lap, 0.08 s of extra time per lap of tyre age and 21 s lost in the pits, this model favours one stop after lap 26. Cut the pit loss to 11 s for just lap 20 and the optimum moves forward six laps.
 
 | Modelled race | Best single stop | Total | Best two stops | Gap to winner |
