@@ -40,9 +40,30 @@ Run `python scenario.py synthetic-rain.json`. The first JSON result is the winne
 
 All inputs are synthetic modelling choices. Times are whole milliseconds. This separate scenario CLI leaves the classic command and its seconds-based API unchanged.
 
-- Set `laps` (1–200) and `pit_ms`. Each of up to eight compounds has fresh dry and wet times, a linear wear increment per green lap and a maximum stint length `life` in **all** laps. Omit `start` to optimise the first tyre too. Each stop fits a fresh set. Supply is unlimited.
+- Set `laps` (1–200) and `pit_ms`. Each of up to eight compounds has fresh dry and wet times, a linear wear increment per green lap and a maximum stint length `life` in **all** laps. Omit `start` to optimise the first tyre too. Each stop fits a fresh set. Supply is unlimited by default.
 - Use inclusive [first, last] pairs in `wet` and `safety_car`. During a safety car, a fixed `sc_lap_ms` replaces all pace and wear effects, tyre wear age pauses and `sc_pit_ms` replaces pit loss (defaults to normal). All other laps use the current weather's pace plus age times wear.
 - `pit_windows` lists allowed end-of-lap stops. Omit for any lap before the finish, or use [] to close the lane. Overlapping ranges merge. Impossible schedules are excluded. If none survive the CLI exits with an error.
-- The search checks zero, one and two stops. Independent stint costs allow the quickest eligible compound on each stint. Ties prefer fewer stops, earlier stops, then alphabetical compound names. Read each plan's ledger to reconcile pace, pit charges, tyre resets and cumulative time.
+- The search checks zero, one and two stops. The optimiser considers whole compound sequences when inventory or variety limits apply. Ties prefer fewer stops, earlier stops, then alphabetical compound names. Read each plan's ledger to reconcile pace, pit charges, tyre resets and cumulative time.
 
-There is no mandatory compound rule, traffic or forecast uncertainty. The model assumes perfect knowledge of conditions. These figures are for learning only.
+There is no automatic rules enforcement, traffic or forecast uncertainty. The model assumes perfect knowledge of conditions. These figures are for learning only.
+
+## What if the driver misses the pit call?
+
+Run `python scenario.py synthetic-rain.json --first-stops`. Each row fixes the first stop, then selects the fastest feasible continuation, including a second stop if useful. A null first stop means staying out all race. Infeasible calls are omitted. Gaps compare each choice with the overall winner.
+
+| First stop after lap | Gap | Reason |
+| --- | ---: | --- |
+| 4 or 5 | 0 s | Either stop gets the safety-car discount before rain |
+| 3 | +11.0 s | Full pit cost |
+| 6 | +21.4 s | Full pit cost plus one wet lap on worn softs |
+
+Try these optional fields in a local copy. They describe hypothetical constraints and do not reproduce sporting regulations.
+
+| Field | Meaning |
+| --- | --- |
+| Top-level `start_age` | Prior laps on the named starting set (0–199, default 0). Counts towards wear and life. A positive age requires `start`. |
+| Each compound's `sets` | Available sets including the starting set, 0–3. Three covers every possible stint. Zero removes that compound from consideration. |
+| Top-level `min_compounds` | Require 1–3 distinct names during the race, default 1. Applies in all weather, including neutralised stints. |
+| Each compound's `warmup_ms` | Extra time on the first green lap of each fresh set, default 0. A used start skips this penalty. The ledger includes this amount in `pace_ms`. |
+
+Set `"sets": 1` on soft and `"min_compounds": 2` at the top level. Remove rain and the safety car to see how a limited supply changes dry running. Run without the flag for the full lap ledger.
