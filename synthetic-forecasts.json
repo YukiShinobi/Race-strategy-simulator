@@ -1,0 +1,5 @@
+{
+  "dry": {"weight": 120, "wet": [], "safety_car": []},
+  "rain": {"weight": 1, "safety_car": []},
+  "rain_and_safety_car": {"weight": 1}
+}

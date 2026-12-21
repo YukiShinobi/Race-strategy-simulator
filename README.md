@@ -45,7 +45,7 @@ All inputs are synthetic modelling choices. Times are whole milliseconds. This s
 - `pit_windows` lists allowed end-of-lap stops. Omit for any lap before the finish, or use [] to close the lane. Overlapping ranges merge. Impossible schedules are excluded. If none survive the CLI exits with an error.
 - The search checks zero, one and two stops. The optimiser considers whole compound sequences when inventory or variety limits apply. Ties prefer fewer stops, earlier stops, then alphabetical compound names. Read each plan's ledger to reconcile pace, pit charges, tyre resets and cumulative time.
 
-There is no automatic rules enforcement, traffic or forecast uncertainty. The model assumes perfect knowledge of conditions. These figures are for learning only.
+Each scenario assumes known conditions and omits traffic and automatic rules enforcement. Compare several possible forecasts below. These figures are for learning only.
 
 ## What if the driver misses the pit call?
 
@@ -67,3 +67,21 @@ Try these optional fields in a local copy. They describe hypothetical constraint
 | Each compound's `warmup_ms` | Extra time on the first green lap of each fresh set, default 0. A used start skips this penalty. The ledger includes this amount in `pace_ms`. |
 
 Set `"sets": 1` on soft and `"min_compounds": 2` at the top level. Remove rain and the safety car to see how a limited supply changes dry running. Run without the flag for the full lap ledger.
+
+## Decide before the rain arrives
+
+Run `python forecast.py synthetic-rain.json synthetic-forecasts.json`. The three invented forecasts give dry running a deliberately high weight of 120 out of 122. A stop after lap 6 beats lap 5 by about 30 ms on average. But in the worst case lap 6 loses **21.4 s** to the best call for that forecast. Lap 5 never loses more than **0.3 s**.
+
+The expected choice minimises weighted total time. The minimax choice minimises the largest loss to a forecaster with perfect knowledge. Ties use the other criterion, then staying out or stopping earlier. Both assume a fixed starting compound and a commitment to the first stop lap only. Assume the forecast resolves at pit entry, before picking the new tyre and any second stop. This optimistic assumption matters. Read each call's outcomes to see where the follow-up plans differ.
+
+Supply 1–12 named forecasts with positive integer weights up to 10,000. Each can replace the base race's `wet`, `safety_car` and `vsc` ranges. Empty lists clear a condition. These weights illustrate decisions and have no predictive basis.
+
+## Review a call or replan mid-race
+
+- Save `{"stops":[6],"compounds":["soft","inter"]}` as plan.json. Run `python audit.py synthetic-rain.json plan.json`. The cumulative differences compare this exact plan with the optimum. Of the 21.4 s lost, 11 s came from the pit charge and 10.4 s from track pace.
+- Save `{"through":5,"stops":[4],"compounds":["soft","hard"]}` as history.json. Run `python scenario.py synthetic-rain.json --history history.json`. The search must honour every decision through the end of lap 5, including laps without stops. It recommends intermediates after lap 6. Include the starting compound and one fitted set per stop. Past stops must be inside the supplied windows. The ledger recalculates the whole race under the given conditions, so keep the past weather unchanged.
+
+Two optional modelling assumptions work with all three tools.
+
+- Use `"vsc":[[2,3]], "vsc_lap_ms":105000, "vsc_pit_ms":15000` for a virtual safety car. Like the full safety car it pauses wear and warm-up but consumes tyre life. Give each type its own fixed pace and optional pit charge. Their ranges must be disjoint.
+- Add `"cliff_age":5, "cliff_ms":1400` to a tyre to add a fixed 1.4 s penalty on each green lap starting with at least five laps of wear. The penalty stacks with linear wear and resets on a fresh set.
