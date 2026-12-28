@@ -1,3 +1,5 @@
+> **Portfolio review — 28 December 2026:** Review #2 adds tyre inventory, virtual safety car, locked completed stops and weather-risk comparison. In its synthetic example a 30 ms mean advantage carries 21.4 s of downside. Use that trade-off to explain why the first pit call should be compared for both expected and worst-case outcomes. Implementation review: [#2](https://github.com/YukiShinobi/Race-strategy-simulator/pull/2). GitHub Actions passed for the reviewed heads at the time of this documentation update. Review changes are not part of the default branch until integrated.
+
 # Race strategy simulator
 
 [**Try the pit strategy demo ↗**](https://yuki-motorsport-lab.vercel.app/#strategy) · [Scenario guide](#try-a-changing-race) · [Example JSON](synthetic-rain.json) · [Tests](tests/)
