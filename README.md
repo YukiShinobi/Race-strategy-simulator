@@ -48,3 +48,5 @@ All inputs are synthetic modelling choices. Times are whole milliseconds. This s
 - The search checks zero, one and two stops. Independent stint costs allow the quickest eligible compound on each stint. Ties prefer fewer stops, earlier stops, then alphabetical compound names. Read each plan's ledger to reconcile pace, pit charges, tyre resets and cumulative time.
 
 There is no mandatory compound rule, traffic or forecast uncertainty. The model assumes perfect knowledge of conditions. These figures are for learning only.
+
+For explicit what-if reviews, `robust.stress` runs named scenario overrides and reports decision stability. `risk.regret` adds worst-case regret against the best variant. `rules.validate_allocation` checks fresh-set availability separately from pace optimisation, and `sensitivity.compare_cases` records when classic-model assumptions change the chosen stops. These are deterministic modelling aids, not probabilities or team predictions.
