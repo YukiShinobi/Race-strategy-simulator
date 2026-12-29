@@ -2,7 +2,7 @@ from pathlib import Path
 import json
 import unittest
 
-from scenario import optimize
+from scenario import audit_plan, optimize
 from strategy import compare
 
 SOFT = dict(dry_ms=90000, wet_ms=110000, wear_ms=100, life=100)
@@ -61,3 +61,10 @@ class ScenarioTests(unittest.TestCase):
                         dict(compounds={"bad":dict(SOFT, life=0)}), dict(wett=[])):
             with self.subTest(changes=changes), self.assertRaises(ValueError):
                 optimize(dict(BASE, **changes))
+
+    def test_audit_reconciles_reproducible_plan(self):
+        plan = optimize(BASE)[0]
+        self.assertTrue(audit_plan(BASE, plan)["valid"])
+        broken = dict(plan, total_ms=plan["total_ms"] + 1)
+        with self.assertRaisesRegex(ValueError, "total"):
+            audit_plan(BASE, broken)
