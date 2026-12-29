@@ -25,6 +25,25 @@ def expand(periods, last):
         result.update(range(first, end + 1))
     return result
 
+def audit_plan(config, plan):
+    """Reconcile a returned plan's ledger and constraints before publication."""
+    if not isinstance(plan, dict) or not isinstance(plan.get("ledger"), list):
+        raise ValueError("plan must contain a ledger")
+    expected = 0
+    stops = tuple(plan.get("stops", ()))
+    for row in plan["ledger"]:
+        expected += row["pace_ms"] + row["pit_ms"]
+        if row["cumulative_ms"] != expected:
+            raise ValueError(f"ledger mismatch at lap {row['lap']}")
+    if expected != plan.get("total_ms"):
+        raise ValueError("total does not match ledger")
+    expected_plan = next((item for item in optimize(config)
+                          if tuple(item["stops"]) == stops), None)
+    if expected_plan is None or expected_plan["total_ms"] != expected:
+        raise ValueError("plan is not reproducible from scenario")
+    return {"valid": True, "laps": len(plan["ledger"]), "total_ms": expected,
+            "stops": list(stops)}
+
 
 def optimize(config):
     allowed = {"laps", "compounds", "start", "pit_ms", "wet", "safety_car",
