@@ -48,3 +48,9 @@ All inputs are synthetic modelling choices. Times are whole milliseconds. This s
 - The search checks zero, one and two stops. Independent stint costs allow the quickest eligible compound on each stint. Ties prefer fewer stops, earlier stops, then alphabetical compound names. Read each plan's ledger to reconcile pace, pit charges, tyre resets and cumulative time.
 
 There is no mandatory compound rule, traffic or forecast uncertainty. The model assumes perfect knowledge of conditions. These figures are for learning only.
+
+### Sensitivity and regret report
+
+`robust.report(base_config, scenarios)` evaluates named synthetic overrides against the baseline plan and returns the selected stops/compounds, regret in milliseconds and whether the baseline remains optimal. This makes weather or pit-loss assumptions visible instead of presenting one plan as certain. The report is educational modelling, not a race prediction.
+
+Run `python3 -m unittest discover -s tests -v` to verify the scenario and sensitivity contracts.
