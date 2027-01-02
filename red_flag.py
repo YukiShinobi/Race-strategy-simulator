@@ -51,7 +51,7 @@ def replay_red_flag(ledger: Iterable[dict[str, Any]], red_flag_lap: int, *,
         lap = row["lap"]
         is_restart = lap == red_flag_lap + 1
         if lap > red_flag_lap:
-            row["wear_age"] = 0 if is_restart else row["wear_age"]
+            row["wear_age"] = lap - red_flag_lap - 1
             if is_restart and restart_compound is not None:
                 row["compound"] = restart_compound
         row["red_flag_restart"] = is_restart
