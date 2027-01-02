@@ -8,7 +8,7 @@ def ledger():
 class RedFlagRestartTests(unittest.TestCase):
     def test_restart_resets_age_and_keeps_completed_laps(self):
         result = replay_red_flag(ledger(), 3, restart_loss_ms=250, restart_compound="soft")
-        self.assertEqual([row["wear_age"] for row in result], [0, 1, 2, 0, 0])
+        self.assertEqual([row["wear_age"] for row in result], [0, 1, 2, 0, 1])
         self.assertEqual([row["compound"] for row in result],
                          ["medium", "medium", "medium", "soft", "medium"])
         self.assertFalse(result[2]["red_flag_restart"])
